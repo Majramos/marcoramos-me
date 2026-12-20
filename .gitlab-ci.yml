@@ -95,7 +95,28 @@ deploy_cloudflare_pages:
       --project-name "$CLOUDFLARE_PAGES_PROJECT"
       --branch main
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
   environment:
     name: cloudflare/production
+
+bump:
+  stage: deploy
+  variables:
+    GIT_DEPTH: 0
+  image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE !~ /^bump:/'
+      when: manual
+  before_script:
+    - apt-get update && apt-get install -y --no-install-recommends git git-lfs
+    - uv tool install commitizen
+    - export PATH="$HOME/.local/bin:$PATH"
+    - git config --global user.name "GitLab CI"
+    - git config --global user.email "ci@marcoramos.com"
+    - git remote set-url origin "https://oauth2:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    - git fetch origin --tags
+    - git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"
+  script:
+    - cz --no-raise 21 bump --yes --changelog --allow-no-commit
+    - git push origin "$CI_COMMIT_BRANCH" --follow-tags
