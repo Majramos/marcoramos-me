@@ -1,6 +1,6 @@
 [project]
 name = "marcoramos-me"
-version = "0.1.1"
+version = "0.1.2"
 description = "Simple static single-page site built with HTML, CSS, and Python"
 readme = "README.md"
 authors = [
@@ -14,7 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -23,7 +23,7 @@ dev = [
 ]
 
 [build-system]
-requires = ["uv_build>=0.8,<0.9"]
+requires = ["uv_build>=0.13.0,<0.14.0"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
