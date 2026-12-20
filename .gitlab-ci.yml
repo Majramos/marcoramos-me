@@ -1,8 +1,9 @@
 workflow:
   rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE =~ /^bump:/'
+      when: never
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
-    - when: never
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
 
 stages:
   - lint
@@ -25,6 +26,22 @@ default:
   before_script:
     - uv sync --locked
 
+.rules:
+  code_changes:
+    rules:
+      - changes:
+          - scripts/**/*
+          - src/**/*
+          - tests/**/*
+          - pyproject.toml
+          - uv.lock
+          - .gitlab-ci.yml
+  default_branch_manual:
+    rules:
+      - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+        when: manual
+        allow_failure: true
+
 check_format:
   stage: lint
   script:
@@ -34,11 +51,15 @@ check_format:
     when: always
     reports:
       codequality: code-quality-report.json
+  rules:
+    - !reference [.rules, code_changes, rules]
 
 type_check:
   stage: lint
   script:
     - uv run mypy scripts tests
+  rules:
+    - !reference [.rules, code_changes, rules]
 
 run_tests:
   stage: test
@@ -55,6 +76,8 @@ run_tests:
     paths:
       - report.xml
       - coverage.xml
+  rules:
+    - !reference [.rules, code_changes, rules]
 
 build_site:
   stage: build
@@ -68,6 +91,8 @@ build_site:
     paths:
       - build/
     expire_in: 1 week
+  rules:
+    - !reference [.rules, code_changes, rules]
 
 deploy_pages:
   stage: deploy-dev
@@ -96,9 +121,7 @@ deploy_cloudflare_pages:
       --project-name "$CLOUDFLARE_PAGES_PROJECT"
       --branch main
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-      when: manual
-      allow_failure: true
+    - !reference [.rules, default_branch_manual, rules]
   environment:
     name: cloudflare/production
 
@@ -108,9 +131,7 @@ bump:
     GIT_DEPTH: 0
   image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
   rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE !~ /^bump:/'
-      when: manual
-      allow_failure: true
+    - !reference [.rules, default_branch_manual, rules]
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends git git-lfs
     - uv tool install commitizen
@@ -122,4 +143,6 @@ bump:
     - git checkout -B "$CI_COMMIT_BRANCH" "$CI_COMMIT_SHA"
   script:
     - cz --no-raise 21 bump --yes --changelog --allow-no-commit
-    - git push origin "$CI_COMMIT_BRANCH" --follow-tags
+    - git tag -l --sort=-creatordate | head -3
+    - git push origin "$CI_COMMIT_BRANCH"
+    - git push origin --tags
