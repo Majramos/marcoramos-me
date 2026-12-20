@@ -8,7 +8,8 @@ stages:
   - lint
   - test
   - build
-  - deploy
+  - deploy-dev
+  - deploy-prod
 
 variables:
   UV_CACHE_DIR: "$CI_PROJECT_DIR/.uv-cache"
@@ -69,7 +70,7 @@ build_site:
     expire_in: 1 week
 
 deploy_pages:
-  stage: deploy
+  stage: deploy-dev
   image: alpine:3.21
   before_script: []
   needs:
@@ -83,7 +84,7 @@ deploy_pages:
     - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
 
 deploy_cloudflare_pages:
-  stage: deploy
+  stage: deploy-prod
   image: node:22-bookworm-slim
   before_script: []
   needs:
@@ -97,17 +98,19 @@ deploy_cloudflare_pages:
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
       when: manual
+      allow_failure: true
   environment:
     name: cloudflare/production
 
 bump:
-  stage: deploy
+  stage: deploy-prod
   variables:
     GIT_DEPTH: 0
   image: ghcr.io/astral-sh/uv:python3.13-bookworm-slim
   rules:
     - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_MESSAGE !~ /^bump:/'
       when: manual
+      allow_failure: true
   before_script:
     - apt-get update && apt-get install -y --no-install-recommends git git-lfs
     - uv tool install commitizen
