@@ -2,7 +2,31 @@
 
 ## v0.2.0 (2026-12-20)
 
-### Feat
+### Build
+
+- upgrade versions
+- refactor wrangler scripts
+- add format check to lint command
+
+### CI
+
+- optimize jobs execution
+- use bot token instead
+- fix url on ci token
+- split deploy stages and make prod optional
+- add automated tagging
+- add automated tagging
+
+### Chore
+
+- update dependencies
+
+### Documentation
+
+- add a changelog
+- fix text clipping in Agents.md
+
+### Feature
 
 - add link to notebook
 - add projects carousel
@@ -19,9 +43,51 @@
 
 - remove unused or dead css code
 
+### Style
+
+- update code for new linting rules
+
 ## v0.1.0 (2026-09-14)
 
-### Feat
+### Build
+
+- **gitlab-ci**: add cv builder to the pipeline
+- **makefile**: add cv building to Makefile
+- output requirments without editable package
+- **pyproject**: add author information
+- **gitignore**: add .wrangler directory to git ingore
+- **Wrangler**: add container to use cloudflare Wrangler for deployments
+- **pyproject**: increase the minimum test coverage to 80
+- **pyproject**: add dev tools configuration to pyproject
+- **make**: fix wrong mypy target folder in Makefile
+- **build**: move constants to constant module
+- update pyproject
+- **make**: add removal of build folder to clean order
+- **make**: update Makefile
+- **build.py**: add build scritp
+- **Makefile**: add Makefile
+- **requirements.txt**: add requirements.txt
+
+### CI
+
+- **gitlab-ci**: add job deployment to cloudflare pages
+- fix build stage
+- **deploy**: add deployment to pages
+- **.gitlab-ci.yml**: add gitlab ci configuration
+
+### Chore
+
+- add dependency fpdf2
+- add ASD-STE100 directive to AGENTS.md
+- add exta fonts
+- add project setup
+
+### Documentation
+
+- **README**: update readme
+- add AGENTS.md CODE_OF_CONDUCT.md CONTRIBUTING.md and LICENSE
+
+### Feature
 
 - **qr**: add qr page and formating
 - **cv**: add script to build cv pdf
@@ -52,3 +118,16 @@
 
 - **data**: update data for new structure
 - **build**: move data laoding into separate module for reusability
+
+### Style
+
+- remove underscore from download cv button
+
+### Test
+
+- **cv**: add tests to cv builder
+- **data**: add tests to data module
+- **pyproject**: update pytest configuration
+- add tests for scripts
+- **css_minimizer**: add tests to css minimizer script
+- **build**: add tests to build script
