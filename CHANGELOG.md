@@ -1,3 +1,13 @@
+## v0.2.2 (2026-12-20)
+
+### CI
+
+- customize commitizen config to allow all commit types in changelog
+
+### Documentation
+
+- rebuild changelog with all commit types
+
 ## v0.2.1 (2026-12-20)
 
 ## v0.2.0 (2026-12-20)
